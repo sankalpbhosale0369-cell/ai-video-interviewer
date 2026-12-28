@@ -11,7 +11,7 @@ from avatar import create_interviewer, get_conversation_text, get_minutes_left
 from auth import render_login, render_signup
 from utils import clean_one_line, read_resume
 from landing import render_landing
-from details_ui import render_details_page
+from details_ui import render_details_page, render_choose_page
 
 st.set_page_config(
     page_title="AI Interviewer",
@@ -910,42 +910,8 @@ def process_resume_and_generate_questions(uploaded):
 
 def show_choose_screen():
     # Show generated questions as ready and keep the existing mode actions.
-    left, right = begin_message_page()
-    with left:
-        with st.container(key="message-left"):
-            render_message_left()
-    with right:
-        with st.container(key="message-right"):
-            name, role, uploaded, submitted = render_message_setup_form(
-                questions_ready=True
-            )
-            if submitted:
-                submit_message_setup_form(name, role, uploaded)
-            st.divider()
-            question_count = len(st.session_state.questions)
-            display_name = html.escape(str(st.session_state.name))
-            st.markdown(
-                f'<p class="message-questions-ready">Your {question_count} '
-                f'questions are ready, {display_name}.</p>',
-                unsafe_allow_html=True,
-            )
-            choose = st.container(key="choose")
-            with choose:
-                mode_left, mode_right = st.columns(2)
-            minutes = st.session_state.get("minutes_left")
-            blocked = isinstance(minutes, int) and minutes < 2
-            with mode_left:
-                video_clicked = st.button(
-                    "Start video interview",
-                    type="primary",
-                    disabled=blocked,
-                    use_container_width=True,
-                )
-            with mode_right:
-                text_clicked = st.button(
-                    "Use text mode",
-                    use_container_width=True,
-                )
+    check_free_minutes()
+    video_clicked, text_clicked = render_choose_page(logout_from_setup)
     if video_clicked:
         try:
             with st.spinner("Getting your video interviewer ready..."):

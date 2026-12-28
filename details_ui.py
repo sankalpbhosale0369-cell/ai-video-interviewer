@@ -1,3 +1,5 @@
+import html
+
 import streamlit as st
 
 LOGO = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round">'
@@ -27,9 +29,9 @@ CSS = """<style>
 .dt-nav a.blue { background:#2563eb; border-color:#2563eb; color:#fff !important; box-shadow:0 8px 20px rgba(37,99,235,.22); }
 .st-key-dt_logout { position:absolute; right:80px; top:13px; width:auto !important; z-index:5; }
 .st-key-dt_body { padding:92px 80px 74px; }
-.st-key-dt_body [data-testid="stHorizontalBlock"] { gap:120px; align-items:stretch; }
-.st-key-dt_body [data-testid="stColumn"]:nth-child(2) { flex:0 0 560px !important; width:560px !important; }
-.st-key-dt_body [data-testid="stColumn"]:nth-child(1) { flex:1 1 0 !important; min-width:0; }
+.st-key-dt_body [data-testid="stHorizontalBlock"]:has(.dt-left) { gap:120px; align-items:flex-start; }
+.st-key-dt_body [data-testid="stHorizontalBlock"]:has(.dt-left) > [data-testid="stColumn"]:nth-child(2) { flex:0 0 560px !important; width:560px !important; }
+.st-key-dt_body [data-testid="stHorizontalBlock"]:has(.dt-left) > [data-testid="stColumn"]:nth-child(1) { flex:1 1 0 !important; min-width:0; }
 .dt-left h1 { margin:0 0 32px; padding:0; font-size:56px !important; line-height:1.1; letter-spacing:-1px; color:#0f172a; }
 .dt-point { display:flex; align-items:center; gap:12px; font-size:18px; font-weight:600; margin-bottom:20px; color:#0f172a; }
 .dt-report { margin-top:32px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:36px 20px; display:flex; flex-direction:column; gap:24px; }
@@ -49,15 +51,39 @@ CSS = """<style>
 .st-key-dt_body [data-testid="stFormSubmitButton"] button { width:100%; height:60px; border:0 !important; border-radius:12px !important; background:#2563eb !important; }
 .st-key-dt_body [data-testid="stFormSubmitButton"] button p { color:#fff !important; font-size:16px !important; font-weight:700 !important; }
 .dt-note { font-size:13px; color:#475569; }
+.st-key-dt_right { gap:16px !important; }
+.st-key-dt_summary { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:8px 16px; }
+.st-key-dt_summary [data-testid="stHorizontalBlock"] { align-items:center; flex-wrap:nowrap; }
+.st-key-dt_summary button { padding:0 !important; white-space:nowrap; min-width:40px; height:44px; border:0 !important; background:transparent !important; box-shadow:none !important; }
+.st-key-dt_summary button p { color:#1d4ed8 !important; font-weight:700 !important; }
+.st-key-dt_summary [data-testid="stMarkdownContainer"] { margin:0 !important; }
+.dt-file { font-size:14px; color:#0f172a; overflow-wrap:anywhere; }
+.st-key-dt_right [data-testid="stHorizontalBlock"]:has(.st-key-dt_video) { gap:16px; align-items:stretch; }
+.st-key-dt_video, .st-key-dt_text { background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:20px; min-height:260px; box-sizing:border-box; gap:12px !important; }
+.st-key-dt_video { border:2px solid #2563eb; }
+.dt-card { min-height:150px; color:#0f172a; }
+.dt-card h3 { color:#0f172a !important; margin:12px 0 !important; padding:0 !important; font-size:18px !important; }
+.dt-card h3 small { font-size:12px; color:#1d4ed8; }
+.dt-card div { font-size:14px; line-height:1.5; color:#475569; }
+.st-key-dt_video button, .st-key-dt_text button { width:100%; height:48px; border-radius:12px !important; border:1px solid #2563eb !important; background:#fff !important; }
+.st-key-dt_video button p, .st-key-dt_text button p { color:#1d4ed8 !important; font-size:15px !important; font-weight:700 !important; }
+.st-key-dt_video button { background:#2563eb !important; }
+.st-key-dt_video button p { color:#fff !important; }
+.st-key-dt_video button:disabled { opacity:.45; }
 @media (max-width:900px) {
   .dt-bar { padding:0 16px; } .dt-steps { position:static; transform:none; gap:8px; }
   .dt-step b, .dt-brand span.name, .dt-report { display:none; }
   .dt-nav a { padding:0 10px; font-size:12px; }
   .st-key-dt_logout { right:16px; }
   .st-key-dt_body { padding:24px 20px; }
-  .st-key-dt_body [data-testid="stHorizontalBlock"] { flex-direction:column; gap:32px; }
-  .st-key-dt_body [data-testid="stColumn"] { flex:1 1 auto !important; width:100% !important; }
+  .st-key-dt_body [data-testid="stHorizontalBlock"]:has(.dt-left) { flex-direction:column; gap:32px; }
+  .st-key-dt_body [data-testid="stHorizontalBlock"]:has(.dt-left) > [data-testid="stColumn"]:nth-child(n) { flex:1 1 auto !important; width:100% !important; }
   .dt-left h1 { font-size:36px !important; }
+  .dt-card { min-height:210px; }
+  .st-key-dt_video, .st-key-dt_text { padding:14px; }
+  .st-key-dt_summary button p { overflow:visible !important; }
+  .st-key-dt_body [data-testid="stColumn"] { min-width:0 !important; }
+  .st-key-dt_body { box-sizing:border-box; width:100% !important; }
 }
 </style>"""
 
@@ -120,4 +146,53 @@ def render_details_page(on_submit, on_logout):
                     submitted = st.form_submit_button("Create my questions", use_container_width=True)
                     st.markdown('<div class="dt-note">Your resume text is sent to an AI service to write questions and feedback.</div>', unsafe_allow_html=True)
                 if submitted:
+                    if uploaded is not None:
+                        st.session_state.resume_name = uploaded.name
                     on_submit(name, role, uploaded)
+
+
+def card(title, text, icon):
+    st.markdown(
+        '<div class="dt-card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" '
+        f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{icon}</svg><h3>{title}</h3><div>{text}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_choose_page(on_logout):
+    """Draw the mode selection page. Returns (video_clicked, text_clicked)."""
+    minutes = st.session_state.get("minutes_left")
+    blocked = isinstance(minutes, (int, float)) and minutes < 2
+    role = html.escape(str(st.session_state.get("role", "")))
+    name = html.escape(str(st.session_state.get("name", "")))
+    resume = html.escape(st.session_state.get("resume_name", "Resume uploaded"))
+    count = len(st.session_state.get("questions", []))
+    with st.container(key="dt_page"):
+        st.markdown(CSS, unsafe_allow_html=True)
+        topbar(2)
+        if st.session_state.get("authenticated_email"):
+            if st.button("Log out", key="dt_logout"):
+                on_logout()
+        with st.container(key="dt_body"):
+            left, right = st.columns(2)
+            with left:
+                left_panel()
+            with right, st.container(key="dt_right"):
+                with st.container(key="dt_summary"):
+                    info, edit = st.columns([5, 1], vertical_alignment="center")
+                    info.markdown(f'<div class="dt-file"><b>{role}</b> · {resume}</div>', unsafe_allow_html=True)
+                    if edit.button("Edit", key="dt_edit"):
+                        st.session_state.step = "name"
+                        st.rerun()
+                st.markdown(f"## Your {count} questions are ready, {name}")
+                video_col, text_col = st.columns(2)
+                with video_col, st.container(key="dt_video"):
+                    card("Video <small>Recommended</small>", "Speak with Rahul. Mic needed, up to 3 free minutes.",
+                         '<path d="M3 6h12v12H3zM15 10l6-3v10l-6-3"/>')
+                    video = st.button("Start video", key="dt_start_video", disabled=blocked, use_container_width=True)
+                with text_col, st.container(key="dt_text"):
+                    card("Text", "Type your answers.", '<path d="M4 6h16M4 12h16M4 18h10"/>')
+                    text = st.button("Start text", key="dt_start_text", use_container_width=True)
+                if blocked:
+                    st.warning("Free avatar minutes are used up this month. You can still use Text mode.")
+    return video, text
