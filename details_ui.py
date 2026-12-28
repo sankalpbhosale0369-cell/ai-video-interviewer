@@ -83,6 +83,14 @@ CSS = """<style>
 /* Space below the form, so the loading text and errors do not overlap the note */
 .st-key-dt_body [data-testid="stForm"] { margin-bottom:16px; }
 .st-key-dt_body [data-testid="stMarkdownContainer"]:has(.dt-note) { margin-bottom:0 !important; }
+/* The blue highlight follows the cursor (or keyboard focus). Video stays highlighted by default. */
+.st-key-dt_video, .st-key-dt_text { border-width:2px !important; transition:border-color .15s ease; }
+[data-testid="stHorizontalBlock"]:has(.st-key-dt_text:hover, .st-key-dt_text:focus-within) .st-key-dt_video { border-color:#cbd5e1 !important; }
+[data-testid="stHorizontalBlock"]:has(.st-key-dt_text:hover, .st-key-dt_text:focus-within) .st-key-dt_video button { background:#fff !important; }
+[data-testid="stHorizontalBlock"]:has(.st-key-dt_text:hover, .st-key-dt_text:focus-within) .st-key-dt_video button p { color:#1d4ed8 !important; }
+[data-testid="stHorizontalBlock"] .st-key-dt_text:hover, [data-testid="stHorizontalBlock"] .st-key-dt_text:focus-within { border-color:#2563eb !important; }
+[data-testid="stHorizontalBlock"] .st-key-dt_text:hover button, [data-testid="stHorizontalBlock"] .st-key-dt_text:focus-within button { background:#2563eb !important; }
+[data-testid="stHorizontalBlock"] .st-key-dt_text:hover button p, [data-testid="stHorizontalBlock"] .st-key-dt_text:focus-within button p { color:#fff !important; }
 @media (max-width:900px) {
   .dt-bar { padding:0 16px; } .dt-steps { position:static; transform:none; gap:8px; }
   .dt-step b, .dt-brand span.name, .dt-report { display:none; }
