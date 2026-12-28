@@ -11,6 +11,7 @@ from avatar import create_interviewer, get_conversation_text, get_minutes_left
 from auth import render_login, render_signup
 from utils import clean_one_line, read_resume
 from landing import render_landing
+from details_ui import render_details_page
 
 st.set_page_config(
     page_title="AI Interviewer",
@@ -35,13 +36,6 @@ if (
     render_login()
     st.stop()
 
-PRIYA_AVATAR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
-<circle cx="48" cy="48" r="48" fill="url(#pg)"/>
-<text x="48" y="62" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="42"
-      font-weight="800" fill="#fff">P</text>
-</svg>"""
 USER_AVATAR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
 <circle cx="48" cy="48" r="48" fill="#eff6ff"/>
 <circle cx="48" cy="34" r="14" fill="none" stroke="#2563eb" stroke-width="5"/>
@@ -63,9 +57,7 @@ def apply_dashboard_styles():
         [data-testid="stIconMaterial"], span[class*="material-symbols"], .material-symbols-rounded { font-family: "Material Symbols Rounded" !important; }
         [data-testid="stAppViewContainer"] {
             color: var(--navy);
-            background:
-                radial-gradient(760px 420px at 50% -8%, #dbeafe 0%, rgba(219,234,254,0) 70%),
-                linear-gradient(180deg, #f3f7fd 0%, #eaf0f9 100%);
+            background: #eef3fc;
         }
         [data-testid="stSidebar"] { display: none; }
         [data-testid="stHeader"] { background: transparent; }
@@ -186,10 +178,371 @@ def apply_dashboard_styles():
         [data-testid="stMain"] [data-testid="stSpinner"] { color: var(--slate); }
         [data-testid="stLinkButton"] a { border-radius: 10px; border: 1px solid var(--line); color: #1e293b; font-weight: 700; background: #fff; }
         .stHorizontalBlock [data-testid="stCaptionContainer"] { line-height: 1.45; }
+        [data-testid="stHeader"] { display: none; }
+        [data-testid="stAppViewContainer"]:has(.st-key-message-shell) [data-testid="stMainBlockContainer"] {
+            width: min(1200px, calc(100% - 48px));
+            max-width: 1200px;
+            height: min(760px, calc(100vh - 56px));
+            min-height: min(620px, calc(100vh - 56px));
+            margin: 28px auto;
+            padding: 0;
+            border: 1px solid #dbe4f3;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 12px 40px rgba(30,64,175,.08);
+        }
+        [data-testid="stAppViewContainer"]:has(.st-key-message-shell) [data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] {
+            height: 100%;
+            min-height: 0;
+            gap: 0;
+            overflow: hidden;
+        }
+        .st-key-message-shell {
+            position: absolute;
+            inset: 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .st-key-message-shell > [data-testid="stLayoutWrapper"] {
+            height: 100% !important;
+            min-height: 0;
+            flex: 1 1 0%;
+            overflow: hidden;
+        }
+        .st-key-message-shell [data-testid="stLayoutWrapper"]:has(> .st-key-message-right) {
+            height: 100% !important;
+            min-height: 0;
+            flex: 1 1 0%;
+        }
+        .st-key-message-shell [data-testid="stHorizontalBlock"] {
+            height: 100% !important;
+            min-height: 0;
+            align-items: stretch;
+            gap: 0;
+        }
+        .st-key-message-shell [data-testid="stColumn"] {
+            display: flex;
+            flex-direction: column;
+            height: 100% !important;
+            align-self: stretch !important;
+            min-height: 0;
+        }
+        .st-key-message-shell [data-testid="stColumn"]:has(.st-key-message-left) {
+            background: linear-gradient(145deg, #f4f7fd 0%, #edf4ff 100%);
+            border-right: 1px solid #dbe4f3;
+            overflow: hidden;
+        }
+        .st-key-message-shell [data-testid="stColumn"]:has(.st-key-message-right) {
+            background: #fff;
+            overflow: hidden;
+        }
+        .st-key-message-left {
+            flex: 1 1 auto;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            box-sizing: border-box;
+            padding: 32px;
+            background: transparent;
+            overflow-y: auto;
+        }
+        .st-key-message-right {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            box-sizing: border-box;
+            padding: 40px clamp(24px, 7.4%, 54px) 18px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .st-key-message-right hr {
+            margin: 0;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stHorizontalBlock"] {
+            gap: 14px;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stWidgetLabel"] {
+            min-height: 16px;
+            margin-bottom: 2px;
+            line-height: 16px;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stWidgetLabel"] * {
+            font-size: 13px;
+            line-height: 16px;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stTextInputRootElement"] {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stTextInput"] input {
+            font-size: 14px;
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stFileUploader"] {
+            margin-top: 0;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stFileUploader"] section {
+            padding: .35rem;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            background: #f8fbff;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stFormSubmitButton"] button {
+            min-height: 38px;
+            border-radius: 10px;
+            border-color: #2563eb;
+            color: #fff;
+            background: #2563eb;
+            box-shadow: none;
+            font-size: 13px;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stFormSubmitButton"] button p {
+            color: #fff;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stFormSubmitButton"] button[kind="secondaryFormSubmit"] {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #fff;
+        }
+        .st-key-message-right [data-testid="stForm"] [data-testid="stFormSubmitButton"] button[kind="secondaryFormSubmit"] p {
+            color: #2563eb;
+        }
+        .st-key-message-right .message-questions-ready {
+            margin: 0;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .st-key-message-right .st-key-choose {
+            margin-top: 8px;
+        }
+        .st-key-message-right .st-key-choose [data-testid="stHorizontalBlock"] {
+            gap: 14px;
+        }
+        .st-key-message-right .st-key-choose button:not([kind="primary"]) {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #fff;
+        }
+        .st-key-message-right .st-key-choose button:not([kind="primary"]) p {
+            color: #2563eb;
+        }
+        .st-key-message-right .st-key-choose button[kind="primary"] p {
+            color: #fff;
+        }
+        .st-key-message-right > [data-testid="stLayoutWrapper"]:has(.st-key-chat-history) {
+            height: 0;
+            min-height: 0;
+            flex: 1 1 0%;
+            overflow: hidden;
+        }
+        .st-key-message-right > [data-testid="stElementContainer"]:has([data-testid="stChatInput"]) {
+            flex: 0 0 auto;
+            margin-top: auto;
+        }
+        .st-key-message-right .st-key-chat-history {
+            height: 100%;
+            max-height: none;
+            min-height: 0;
+            padding: 4px 4px 16px 0;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .message-brand-heading {
+            margin: 0 0 8px;
+            color: #0f172a;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+        .message-brand-lead {
+            margin: 0 0 4px;
+            color: #1d4ed8;
+            font-size: 17px;
+            font-weight: 800;
+        }
+        .message-brand-copy {
+            margin: 0 0 22px;
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.55;
+        }
+        .message-art {
+            width: 100%;
+            max-height: 160px;
+            margin-bottom: 16px;
+            border-radius: 16px;
+            display: block;
+        }
+        .message-feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message-feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .message-feature-icon {
+            display: grid;
+            flex: 0 0 36px;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 10px;
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .message-feature-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+        .st-key-chat-history [data-testid="stVerticalBlock"] { gap: .55rem; }
+        [data-testid="stAppViewContainer"]:has(.st-key-message-shell) [data-testid="stChatInput"] {
+            position: relative;
+            width: 100%;
+            max-width: none;
+            min-height: 54px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(15,23,42,.06);
+        }
+        [data-testid="stAppViewContainer"]:has(.st-key-message-shell) [data-testid="stChatInput"]:focus-within {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+        }
+        @media (max-width: 900px) {
+            [data-testid="stAppViewContainer"]:has(.st-key-message-shell) [data-testid="stMainBlockContainer"] {
+                width: calc(100% - 24px);
+                height: calc(100vh - 24px);
+                min-height: min(560px, calc(100vh - 24px));
+                margin: 12px auto;
+            }
+            .st-key-message-shell [data-testid="stHorizontalBlock"] {
+                height: 100% !important;
+                flex-direction: column;
+            }
+            .st-key-message-shell [data-testid="stColumn"]:has(.st-key-message-left) {
+                flex: 0 0 42% !important;
+                height: auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 0;
+            }
+            .st-key-message-shell [data-testid="stColumn"]:has(.st-key-message-right) {
+                flex: 1 1 0 !important;
+                height: auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 0;
+            }
+            .st-key-message-left {
+                height: 100%;
+                min-height: 0;
+                max-height: 100%;
+                padding: 22px 20px;
+                border-right: 0;
+                border-bottom: 1px solid #dbe4f3;
+                overflow-y: auto;
+            }
+            .message-brand-heading {
+                font-size: 24px;
+            }
+            .message-brand-copy {
+                margin-bottom: 12px;
+            }
+            .message-art {
+                max-height: 120px;
+                margin-bottom: 12px;
+            }
+            .message-feature-list {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px 10px;
+            }
+            .message-feature {
+                font-size: 12px;
+            }
+            .message-feature-icon {
+                flex-basis: 34px;
+                width: 34px;
+                height: 34px;
+            }
+            .st-key-message-right {
+                height: 100%;
+                min-height: 0;
+                padding: 18px clamp(20px, 7.4%, 54px) 10px;
+            }
+        }
         @media (max-width: 640px) {
             :root { --gutter: 0px; }
             [data-testid="stMainBlockContainer"] { max-width: 100%; height: 100vh; border-radius: 0; border: 0; }
             [data-testid="stBottomBlockContainer"] { padding-bottom: 14px; }
+            [data-testid="stAppViewContainer"]:has(.st-key-message-shell) [data-testid="stMainBlockContainer"] {
+                width: 100%;
+                height: 100vh;
+                min-height: 0;
+                margin: 0;
+                border: 0;
+                border-radius: 0;
+            }
+            .st-key-message-shell [data-testid="stColumn"]:has(.st-key-message-left) {
+                flex-basis: 42% !important;
+            }
+            .st-key-message-shell [data-testid="stColumn"]:has(.st-key-message-right) {
+                flex-basis: 58% !important;
+            }
+            .st-key-message-shell [data-testid="stHorizontalBlock"] {
+                height: 100% !important;
+            }
+            .st-key-message-left {
+                min-height: 0;
+                padding: 18px 16px;
+                overflow-y: auto;
+            }
+            .message-brand-heading {
+                font-size: 22px;
+            }
+            .message-brand-lead {
+                margin-bottom: 2px;
+                font-size: 14px;
+            }
+            .message-brand-copy {
+                margin-bottom: 6px;
+                font-size: 12px;
+            }
+            .message-art {
+                max-height: 100px;
+                margin: 6px 0 10px;
+            }
+            .message-feature-list {
+                grid-template-columns: 1fr 1fr;
+                gap: 7px;
+            }
+            .message-feature {
+                gap: 7px;
+                font-size: 11px;
+                line-height: 1.25;
+            }
+            .message-feature-icon {
+                flex-basis: 30px;
+                width: 30px;
+                height: 30px;
+            }
+            .st-key-message-right {
+                padding: 12px clamp(18px, 7.4%, 28px) 8px;
+            }
         }
         </style>
         """,
@@ -239,7 +592,7 @@ def show_topbar():
                             <circle cx="12" cy="12" r="2" fill="white"/>
                         </svg>
                     </span>
-                    <span><strong>AI Interviewer</strong><small><i></i>PRIYA IS ONLINE</small></span>
+                    <span><strong>AI Interviewer</strong><small><i></i>RAHUL IS ONLINE</small></span>
                 </div>
                 <div class="chip"><span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round">
@@ -273,11 +626,11 @@ USER_ICON = (
 )
 
 
-def priya_html(body):
-    # One Priya bubble: monogram avatar, name line, then the message body.
+def rahul_html(body):
+    # One Rahul bubble: monogram avatar, name line, then the message body.
     return (
         '<div class="msg ai"><div class="av">P</div><div class="bubble">'
-        '<span class="who">PRIYA · AI INTERVIEWER</span>' + body + "</div></div>"
+        '<span class="who">RAHUL · AI INTERVIEWER</span>' + body + "</div></div>"
     )
 
 
@@ -289,16 +642,16 @@ def user_html(text):
     )
 
 
-def show_priya_message(text, animate=True):
+def show_rahul_message(text, animate=True):
     # Show typing dots for a moment before a newly sent message.
     slot = st.empty()
     if animate:
         slot.markdown(
-            priya_html('<span class="typing"><i></i><i></i><i></i></span>'),
+            rahul_html('<span class="typing"><i></i><i></i><i></i></span>'),
             unsafe_allow_html=True,
         )
         time.sleep(1.4)
-    slot.markdown(priya_html(html.escape(text)), unsafe_allow_html=True)
+    slot.markdown(rahul_html(html.escape(text)), unsafe_allow_html=True)
 
 
 def check_free_minutes():
@@ -332,47 +685,150 @@ def show_chat():
     for message in st.session_state.chat:
         if message["who"] == "assistant":
             animate = message.pop("typing_pending", False)
-            show_priya_message(message["text"], animate=animate)
+            show_rahul_message(message["text"], animate=animate)
         elif message["who"] == "user":
             st.markdown(user_html(message["text"]), unsafe_allow_html=True)
         else:
             st.chat_message(message["who"]).write(message["text"])
 
 
-def show_name_screen():
-    # Collect the user's name and begin the interview.
-    show_hero()
-    check_free_minutes()
-    show_minutes()
-    show_chat()
-    submitted = st.chat_input("Type your name and press Enter")
-    if submitted is not None:
-        if not submitted.strip():
-            st.error("Please type your name so I know what to call you.")
-            return
-        st.session_state.name = clean_one_line(submitted, 40)
-        st.session_state.chat.append({"who": "user", "text": st.session_state.name})
-        st.session_state.chat.append(
-            {
-                "who": "assistant",
-                "text": (
-                    f"Nice to meet you, {st.session_state.name}! "
-                    "Which role are you applying for?"
-                ),
-                "typing_pending": True,
-            }
+MESSAGE_FEATURES = (
+    ("Questions from your resume", '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6"/>'),
+    ("Focused 5-minute session", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'),
+    ("Feedback on every answer", '<path d="M4 4h16v12H9l-5 4zM8 10l3 3 5-6"/>'),
+    ("Skill gaps spotted", '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6"/>'),
+    ("One project to build next", '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 13v1h8v-1a7 7 0 0 0-4-13z"/>'),
+)
+
+
+def render_message_left():
+    features = "".join(
+        '<div class="message-feature"><span class="message-feature-icon">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        + icon_path
+        + "</svg>"
+        + "</span><span>"
+        + label
+        + "</span></div>"
+        for label, icon_path in MESSAGE_FEATURES
+    )
+    st.markdown(
+        f"""
+        <h1 class="message-brand-heading">AI Interviewer</h1>
+        <p class="message-brand-lead">Practise your next interview</p>
+        <p class="message-brand-copy">A real interview with Rahul, built around your resume.</p>
+        <svg class="message-art" viewBox="0 0 352 180" role="img" aria-label="Video interview">
+            <rect width="352" height="180" rx="16" fill="#dbeafe"/>
+            <circle cx="176" cy="68" r="30" fill="#2563eb"/>
+            <path d="M116 156c0-34 27-52 60-52s60 18 60 52z" fill="#2563eb"/>
+            <rect x="262" y="118" width="74" height="48" rx="8" fill="#fff"/>
+            <circle cx="299" cy="135" r="9" fill="#94a3b8"/>
+            <path d="M283 162c0-22 32-22 32 0z" fill="#94a3b8"/>
+            <rect x="16" y="16" width="70" height="24" rx="12" fill="#fff"/>
+            <circle cx="30" cy="28" r="5" fill="#16a34a"/>
+            <text x="42" y="33" font-size="13" fill="#0f172a">Rahul</text>
+        </svg>
+        <div class="message-feature-list">{features}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def begin_message_page():
+    shell = st.container(key="message-shell")
+    with shell:
+        left, right = st.columns([0.35, 0.65], gap="small")
+    return left, right
+
+
+def render_message_setup_form(questions_ready=False):
+    st.session_state.setdefault("setup_name", st.session_state.get("name", ""))
+    st.session_state.setdefault("setup_role", st.session_state.get("role", ""))
+    with st.form(key="message-setup-form", border=False):
+        name_column, role_column = st.columns(2, gap="small")
+        with name_column:
+            name = st.text_input("Name", max_chars=40, key="setup_name")
+        with role_column:
+            role = st.text_input(
+                "Role you are applying for",
+                max_chars=60,
+                key="setup_role",
+            )
+        uploaded = st.file_uploader(
+            "Resume (PDF, up to 5 MB)",
+            type=["pdf"],
+            max_upload_size=5,
+            key="setup_resume",
         )
-        st.session_state.step = "role"
-        st.rerun()
+        submitted = st.form_submit_button(
+            "Create my questions",
+            type="secondary" if questions_ready else "primary",
+            use_container_width=True,
+            key="ready_create_questions" if questions_ready else "setup_create_questions",
+        )
+    return name, role, uploaded, submitted
+
+
+def submit_message_setup_form(name, role, uploaded):
+    if not name.strip():
+        st.error("Please type your name so I know what to call you.")
+        return
+    if not role.strip():
+        st.error("Please type the role you are applying for.")
+        return
+    if uploaded is None:
+        st.error("Please upload your resume as a PDF.")
+        return
+    st.session_state.name = clean_one_line(name, 40)
+    st.session_state.role = clean_one_line(role, 60)
+    st.session_state.chat = [
+        {"who": "user", "text": st.session_state.name},
+        {
+            "who": "assistant",
+            "text": (
+                f"Nice to meet you, {st.session_state.name}! "
+                "Which role are you applying for?"
+            ),
+            "typing_pending": True,
+        },
+        {"who": "user", "text": st.session_state.role},
+        {
+            "who": "assistant",
+            "text": "Great. Please upload your resume as a PDF.",
+            "typing_pending": True,
+        },
+    ]
+    process_resume_and_generate_questions(uploaded)
+
+
+def logout_from_setup():
+    clear_session()
+    st.session_state.pop("authenticated_email", None)
+    st.query_params.clear()
+    st.query_params["view"] = "login"
+    st.rerun()
+
+
+def show_name_screen():
+    # Collect setup details together before using the existing resume workflow.
+    check_free_minutes()
+    render_details_page(submit_message_setup_form, logout_from_setup)
 
 
 def show_role_screen():
     # Collect the role while keeping earlier chat messages visible.
-    show_hero()
-    show_minutes()
-    show_chat()
-    st.caption("For example: AI Engineer, Software Developer")
-    submitted = st.chat_input("Type the role, for example AI Engineer")
+    left, right = begin_message_page()
+    with left:
+        with st.container(key="message-left"):
+            render_message_left()
+    with right:
+        with st.container(key="message-right"):
+            with st.container(key="chat-history"):
+                show_hero()
+                show_minutes()
+                show_chat()
+                st.caption("For example: AI Engineer, Software Developer")
+            submitted = st.chat_input("Type the role, for example AI Engineer")
     if submitted is not None:
         if not submitted.strip():
             st.error("Please type the role you are applying for.")
@@ -391,81 +847,105 @@ def show_role_screen():
 
 
 def show_resume_screen():
-    # Read the PDF and ask Groq to prepare three questions.
-    show_hero()
-    show_minutes()
-    show_chat()
-    uploaded = st.file_uploader(
-        "Upload your resume (PDF only, up to 5 MB)",
-        type=["pdf"],
-    )
-    if st.button("Continue", disabled=uploaded is None, key="resume_continue"):
-        try:
-            with st.spinner("Reading your resume..."):
-                resume_text = read_resume(uploaded)
-            st.session_state.resume_text = resume_text
-        except Exception as error:
-            st.error(str(error))
-            return
-        try:
-            with st.spinner("Writing your interview questions..."):
-                questions = make_questions(st.session_state.role, resume_text)
-        except Exception as error:
-            st.error(str(error))
-            st.button("Try again", key="try_questions")
-            return
-        st.session_state.questions = questions
-        st.session_state.chat.append(
-            {
-                "who": "assistant",
-                "text": f"Your 3 questions are ready, {st.session_state.name}.",
-            }
-        )
-        st.session_state.chat.append(
-            {
-                "who": "assistant",
-                "text": "How would you like to take the interview?",
-                "typing_pending": True,
-            }
-        )
-        st.session_state.step = "choose"
-        st.rerun()
+    # Keep the existing resume step available for sessions already in progress.
+    left, right = begin_message_page()
+    with left:
+        with st.container(key="message-left"):
+            render_message_left()
+    with right:
+        with st.container(key="message-right"):
+            with st.container(key="chat-history"):
+                show_hero()
+                show_minutes()
+                show_chat()
+                uploaded = st.file_uploader(
+                    "Upload your resume (PDF only, up to 5 MB)",
+                    type=["pdf"],
+                    max_upload_size=5,
+                )
+                continue_clicked = st.button("Continue", disabled=uploaded is None, key="resume_continue")
+    if continue_clicked:
+        process_resume_and_generate_questions(uploaded)
     st.caption(
         "Your resume text is sent to an AI service to write your questions. "
         "This app does not store it anywhere."
     )
 
 
+def process_resume_and_generate_questions(uploaded):
+    try:
+        with st.spinner("Reading your resume..."):
+            resume_text = read_resume(uploaded)
+        st.session_state.resume_text = resume_text
+    except Exception as error:
+        st.error(str(error))
+        return
+    try:
+        with st.spinner("Writing your interview questions..."):
+            questions = make_questions(st.session_state.role, resume_text)
+    except Exception as error:
+        st.error(str(error))
+        st.button("Try again", key="try_questions")
+        return
+    st.session_state.questions = questions
+    st.session_state.chat.append(
+        {
+            "who": "assistant",
+            "text": (
+                f"Your {len(questions)} questions are ready, "
+                f"{st.session_state.name}."
+            ),
+        }
+    )
+    st.session_state.chat.append(
+        {
+            "who": "assistant",
+            "text": "How would you like to take the interview?",
+            "typing_pending": True,
+        }
+    )
+    st.session_state.step = "choose"
+    st.rerun()
+
+
 def show_choose_screen():
-    # Let the user choose the video or text interview mode.
-    show_chat()
-    choose = st.container(key="choose")
-    with choose:
-        left, right = st.columns(2)
-    minutes = st.session_state.get("minutes_left")
-    blocked = isinstance(minutes, int) and minutes < 2
+    # Show generated questions as ready and keep the existing mode actions.
+    left, right = begin_message_page()
     with left:
-        video_clicked = st.button(
-            "Start video interview",
-            type="primary",
-            disabled=blocked,
-            use_container_width=True,
-        )
-        st.caption(
-            "Uses up to 3 free avatar minutes. "
-            "Allow your microphone when the browser asks."
-        )
-        if blocked:
-            st.warning(
-                "The free avatar minutes for this month are used up. "
-                "You can still practise in Text mode."
-            )
+        with st.container(key="message-left"):
+            render_message_left()
     with right:
-        text_clicked = st.button(
-            "Use text mode",
-            use_container_width=True,
-        )
-        st.caption("Same 3 questions, but you type your answers.")
+        with st.container(key="message-right"):
+            name, role, uploaded, submitted = render_message_setup_form(
+                questions_ready=True
+            )
+            if submitted:
+                submit_message_setup_form(name, role, uploaded)
+            st.divider()
+            question_count = len(st.session_state.questions)
+            display_name = html.escape(str(st.session_state.name))
+            st.markdown(
+                f'<p class="message-questions-ready">Your {question_count} '
+                f'questions are ready, {display_name}.</p>',
+                unsafe_allow_html=True,
+            )
+            choose = st.container(key="choose")
+            with choose:
+                mode_left, mode_right = st.columns(2)
+            minutes = st.session_state.get("minutes_left")
+            blocked = isinstance(minutes, int) and minutes < 2
+            with mode_left:
+                video_clicked = st.button(
+                    "Start video interview",
+                    type="primary",
+                    disabled=blocked,
+                    use_container_width=True,
+                )
+            with mode_right:
+                text_clicked = st.button(
+                    "Use text mode",
+                    use_container_width=True,
+                )
     if video_clicked:
         try:
             with st.spinner("Getting your video interviewer ready..."):
@@ -632,7 +1112,9 @@ def show_scorecard_screen():
 
 initialise_session()
 apply_dashboard_styles()
-show_topbar()
+
+if st.session_state.step not in ("name", "role", "resume", "choose"):
+    show_topbar()
 
 if st.session_state.step == "name":
     show_name_screen()
