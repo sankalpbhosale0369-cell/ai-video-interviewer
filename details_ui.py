@@ -70,6 +70,16 @@ CSS = """<style>
 .st-key-dt_video button { background:#2563eb !important; }
 .st-key-dt_video button p { color:#fff !important; }
 .st-key-dt_video button:disabled { opacity:.45; }
+/* Selected file: icon, name and Change, stacked and centred */
+.st-key-dt_body [data-testid="stFileChips"], .st-key-dt_body [data-testid="stFileChips"] > div:first-child { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; max-width:100%; }
+.st-key-dt_body [data-testid="stFileChip"] { display:flex; flex-direction:column; align-items:center; gap:12px; background:transparent !important; border:0 !important; padding:0 !important; max-width:100%; width:auto; }
+.st-key-dt_body [data-testid="stFileChip"] > div:first-child { width:24px; height:24px; min-width:24px; padding:0; border-radius:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6 2h9l5 5v15H6zM14 2v6h6'/%3E%3C/svg%3E") center/contain no-repeat !important; }
+.st-key-dt_body [data-testid="stFileChip"] > div:first-child svg { display:none; }
+.st-key-dt_body [data-testid="stFileChipName"] { font-size:16px !important; font-weight:700; color:#0f172a !important; text-align:center; max-width:100% !important; }
+.st-key-dt_body [data-testid="stFileChipName"] + div, .st-key-dt_body [data-testid="stFileChipDeleteBtn"] { display:none !important; }
+.st-key-dt_body [data-testid="stFileUploader"] button[aria-label="Add files"] { width:auto !important; height:44px; padding:0 12px; border:0 !important; background:transparent !important; box-shadow:none !important; }
+.st-key-dt_body [data-testid="stFileUploader"] button[aria-label="Add files"] > * { display:none !important; }
+.st-key-dt_body [data-testid="stFileUploader"] button[aria-label="Add files"]::after { content:"Change"; font-size:14px; font-weight:700; color:#1d4ed8; }
 @media (max-width:900px) {
   .dt-bar { padding:0 16px; } .dt-steps { position:static; transform:none; gap:8px; }
   .dt-step b, .dt-brand span.name, .dt-report { display:none; }
