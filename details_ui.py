@@ -80,6 +80,9 @@ CSS = """<style>
 .st-key-dt_body [data-testid="stFileUploader"] button[aria-label="Add files"] { width:auto !important; height:44px; padding:0 12px; border:0 !important; background:transparent !important; box-shadow:none !important; }
 .st-key-dt_body [data-testid="stFileUploader"] button[aria-label="Add files"] > * { display:none !important; }
 .st-key-dt_body [data-testid="stFileUploader"] button[aria-label="Add files"]::after { content:"Change"; font-size:14px; font-weight:700; color:#1d4ed8; }
+/* Space below the form, so the loading text and errors do not overlap the note */
+.st-key-dt_body [data-testid="stForm"] { margin-bottom:16px; }
+.st-key-dt_body [data-testid="stMarkdownContainer"]:has(.dt-note) { margin-bottom:0 !important; }
 @media (max-width:900px) {
   .dt-bar { padding:0 16px; } .dt-steps { position:static; transform:none; gap:8px; }
   .dt-step b, .dt-brand span.name, .dt-report { display:none; }
