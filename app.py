@@ -7,7 +7,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from ai_helpers import make_questions, score_interview
-from avatar import create_interviewer, get_conversation_text, get_minutes_left
+from avatar import create_interviewer, get_conversation_text, get_interview_progress, get_minutes_left
 from auth import render_login, render_signup
 from utils import clean_one_line, read_resume
 from landing import render_landing
@@ -933,14 +933,34 @@ def show_choose_screen():
         st.rerun()
 
 
+@st.fragment(run_every=8)
+def show_finish_button():
+    agent_id = st.session_state.agent_id
+    if st.session_state.get("ready_agent") != agent_id:
+        progress = get_interview_progress(agent_id)
+        if progress == "done":
+            st.session_state.ready_agent = agent_id
+    else:
+        progress = "done"
+    label = {"waiting": "Start the interview to continue",
+             "live": "Interview in progress...",
+             "done": "Finish and see report"}[progress]
+    if st.button(label, type="primary", disabled=progress != "done", key="finish_interview"):
+        st.session_state.step = "scoring"
+        st.rerun()
+    if progress != "done" and st.button("Exit interview", key="exit_interview"):
+        st.session_state.step = "choose"
+        st.rerun()
+
+
 def show_video_screen():
     # Embed the selected interviewer and offer a direct link.
     st.title(f"Your interview, {st.session_state.name}")
     st.write(
         "Allow your microphone when your browser asks. "
-        "The interviewer will greet you and ask 2 short questions, one at a time. "
+        "The interviewer will greet you and ask 3 short questions, one at a time. "
         "Speak your answer, then wait for the next question. "
-        "The interview lasts about two minutes and ends by itself after at most 3 minutes."
+        "The interview lasts about three minutes and ends by itself after at most 3 minutes."
     )
     agent_id = st.session_state.agent_id
     html = (
@@ -953,9 +973,7 @@ def show_video_screen():
         "Video not showing? Open it in a new tab",
         f"https://bey.chat/{agent_id}",
     )
-    if st.button("I finished the interview", type="primary"):
-        st.session_state.step = "scoring"
-        st.rerun()
+    show_finish_button()
 
 
 def show_text_screen():
