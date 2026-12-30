@@ -91,6 +91,7 @@ CSS = """<style>
 [data-testid="stHorizontalBlock"] .st-key-dt_text:hover, [data-testid="stHorizontalBlock"] .st-key-dt_text:focus-within { border-color:#2563eb !important; }
 [data-testid="stHorizontalBlock"] .st-key-dt_text:hover button, [data-testid="stHorizontalBlock"] .st-key-dt_text:focus-within button { background:#2563eb !important; }
 [data-testid="stHorizontalBlock"] .st-key-dt_text:hover button p, [data-testid="stHorizontalBlock"] .st-key-dt_text:focus-within button p { color:#fff !important; }
+.st-key-dt_body [data-testid="stTextInput"] input::placeholder { color:#64748b; opacity:1; }
 @media (max-width:900px) {
   .dt-bar { padding:0 16px; } .dt-steps { position:static; transform:none; gap:8px; }
   .dt-step b, .dt-brand span.name, .dt-report { display:none; }
@@ -161,8 +162,8 @@ def render_details_page(on_submit, on_logout):
             with right:
                 with st.form("details_form", border=False):
                     st.markdown("## Set up your interview")
-                    name = st.text_input("Name", key="setup_name")
-                    role = st.text_input("Role", key="setup_role")
+                    name = st.text_input("Name", key="setup_name", placeholder="Enter your name", autocomplete="name")
+                    role = st.text_input("Role", key="setup_role", placeholder="e.g. AI Engineer")
                     uploaded = st.file_uploader("Resume (PDF, up to 5 MB)", type=["pdf"], key="setup_resume")
                     submitted = st.form_submit_button("Create my questions", use_container_width=True)
                     st.markdown('<div class="dt-note">Your resume text is sent to an AI service to write questions and feedback.</div>', unsafe_allow_html=True)
