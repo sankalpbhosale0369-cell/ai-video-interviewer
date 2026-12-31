@@ -11,7 +11,7 @@ from avatar import create_interviewer, get_conversation_text, get_interview_prog
 from auth import render_login, render_signup
 from utils import clean_one_line, read_resume
 from landing import render_landing
-from details_ui import render_details_page, render_choose_page
+from details_ui import render_details_page, render_choose_page, render_video_page
 
 st.set_page_config(
     page_title="AI Interviewer",
@@ -954,26 +954,7 @@ def show_finish_button():
 
 
 def show_video_screen():
-    # Embed the selected interviewer and offer a direct link.
-    st.title(f"Your interview, {st.session_state.name}")
-    st.write(
-        "Allow your microphone when your browser asks. "
-        "The interviewer will greet you and ask 3 short questions, one at a time. "
-        "Speak your answer, then wait for the next question. "
-        "The interview lasts about three minutes and ends by itself after at most 3 minutes."
-    )
-    agent_id = st.session_state.agent_id
-    html = (
-        f'<iframe src="https://bey.chat/{agent_id}" '
-        'allow="camera; microphone; fullscreen" allowfullscreen '
-        'style="width:100%; height:600px; border:none; border-radius:12px;"></iframe>'
-    )
-    components.html(html, height=620)
-    st.link_button(
-        "Video not showing? Open it in a new tab",
-        f"https://bey.chat/{agent_id}",
-    )
-    show_finish_button()
+    render_video_page(show_finish_button)
 
 
 def show_text_screen():
@@ -1097,7 +1078,7 @@ def show_scorecard_screen():
 initialise_session()
 apply_dashboard_styles()
 
-if st.session_state.step not in ("name", "role", "resume", "choose"):
+if st.session_state.step not in ("name", "role", "resume", "choose", "video"):
     show_topbar()
 
 if st.session_state.step == "name":
