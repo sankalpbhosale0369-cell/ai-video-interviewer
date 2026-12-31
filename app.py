@@ -933,7 +933,7 @@ def show_choose_screen():
         st.rerun()
 
 
-@st.fragment(run_every=8)
+@st.fragment(run_every=4)
 def show_finish_button():
     agent_id = st.session_state.agent_id
     if st.session_state.get("ready_agent") != agent_id:
@@ -944,12 +944,9 @@ def show_finish_button():
         progress = "done"
     label = {"waiting": "Start the interview to continue",
              "live": "Interview in progress...",
-             "done": "Finish and see report"}[progress]
+             "done": "Finish and see report"}.get(progress, "Interview in progress...")
     if st.button(label, type="primary", disabled=progress != "done", key="finish_interview"):
         st.session_state.step = "scoring"
-        st.rerun()
-    if progress != "done" and st.button("Exit interview", key="exit_interview"):
-        st.session_state.step = "choose"
         st.rerun()
 
 

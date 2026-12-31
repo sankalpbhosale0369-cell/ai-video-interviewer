@@ -129,6 +129,19 @@ CSS = """<style>
 .st-key-finish_interview button:disabled p { color:#475569 !important; }
 .st-key-finish_interview button:not(:disabled) { background:#2563eb !important; border-color:#2563eb !important; }
 .st-key-finish_interview button:not(:disabled) p { color:#fff !important; }
+.st-key-dt_vbody { padding:24px 80px !important; }
+.st-key-dt_vbody [data-testid="stHorizontalBlock"] { align-items:flex-start !important; }
+.st-key-dt_videocard { flex:0 0 auto !important; height:auto !important; min-height:0 !important; }
+.st-key-dt_videocard > [data-testid="stLayoutWrapper"], .st-key-dt_frame { flex:0 0 auto !important; gap:0 !important; }
+.st-key-dt_frame, .st-key-dt_frame [data-testid="stElementContainer"], .st-key-dt_frame iframe { height:calc(100vh - 186px) !important; min-height:420px !important; }
+.st-key-dt_frame iframe { display:block; }
+.st-key-dt_vbody .st-key-dt_side { display:flex; flex-direction:column; height:calc(100vh - 120px) !important; min-height:486px !important; }
+.st-key-dt_side > [data-testid="stLayoutWrapper"]:has(.st-key-dt_actions), .st-key-dt_side > .st-key-dt_actions { margin-top:auto !important; }
+.st-key-dt_actions { flex:0 0 auto !important; height:auto !important; }
+@media (min-width:901px) {
+  .st-key-dt_vbody .st-key-dt_side { position:relative !important; }
+  .st-key-dt_actions { position:absolute !important; bottom:0; }
+}
 @media (max-width:900px) {
   .dt-bar { padding:0 16px; } .dt-steps { position:static; transform:none; gap:8px; }
   .dt-step b, .dt-brand span.name, .dt-report { display:none; }
