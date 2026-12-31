@@ -157,6 +157,10 @@ CSS = """<style>
   .st-key-dt_body [data-testid="stColumn"] { min-width:0 !important; }
   .st-key-dt_body { box-sizing:border-box; width:100% !important; }
 }
+.st-key-dt_page .st-key-dt_frame [data-testid="stElementContainer"] { flex:0 0 auto !important; }
+@media (min-width:901px) {
+  .st-key-dt_page .st-key-dt_vbody .st-key-dt_side { flex:0 0 auto !important; }
+}
 </style>"""
 
 
